@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tundra Explorer</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.8;
+      color: #1a3a52;
+      box-sizing: border-box;
+      background: linear-gradient(180deg, #e8f4f8 0%, #d4e9f7 50%, #c9e2f0 100%);
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    /* Snowflake Animation */
+    @keyframes snowfall {
+      0% {
+        transform: translateY(-10%) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110%) translateX(50px);
+        opacity: 0;
+      }
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 9999;
+      animation: snowfall linear infinite;
+    }
+
+    /* Navigation */
+    .nav-wrapper {
+      width: 100%;
+      background: linear-gradient(135deg, #1e5f8c 0%, #2c7da0 100%);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border-bottom: 3px solid #61dafb;
+    }
+
+    nav {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #e8f4f8;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.3s;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+    }
+
+    .nav-links a:hover {
+      color: #61dafb;
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Hero Section */
+    .hero-wrapper {
+      width: 100%;
+      background: linear-gradient(135deg, #0d3b66 0%, #1e5f8c 50%, #2c7da0 100%);
+      border-bottom: 5px solid #61dafb;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(97, 218, 251, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+      text-align: center;
+      color: white;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
+      background: linear-gradient(180deg, #ffffff 0%, #a3d5ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.4rem;
+      max-width: 800px;
+      margin: 0 auto;
+      font-weight: 400;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      color: #b8e0f6;
+    }
+
+    /* Main Content */
+    .content-wrapper {
+      width: 100%;
+      background: linear-gradient(180deg, #e8f4f8 0%, #d4e9f7 100%);
+      min-height: 100%;
+    }
+
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+
+    section {
+      margin-bottom: 5rem;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 3rem;
+      border-radius: 15px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+      border: 2px solid rgba(97, 218, 251, 0.3);
+    }
+
+    h2 {
+      font-size: 3rem;
+      color: #0d3b66;
+      margin-bottom: 2rem;
+      text-align: center;
+      padding-bottom: 1rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      position: relative;
+      text-shadow: 2px 2px 0px rgba(97, 218, 251, 0.3);
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #61dafb, transparent);
+      border-radius: 2px;
+    }
+
+    h3 {
+      font-size: 1.8rem;
+      color: #1e5f8c;
+      margin: 2rem 0 1rem 0;
+      font-weight: 700;
+    }
+
+    h4 {
+      font-size: 1.4rem;
+      color: #2c7da0;
+      margin: 1.5rem 0 1rem 0;
+      font-weight: 600;
+    }
+
+    p {
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.9;
+      color: #1a3a52;
+    }
+
+    .intro-text {
+      font-size: 1.2rem;
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto 3rem auto;
+      padding: 2.5rem;
+      background: linear-gradient(135deg, #ffffff 0%, #e3f7ff 100%);
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+      border-left: 6px solid #61dafb;
+      border-right: 6px solid #2c7da0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .info-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+      border: 3px solid #b8e0f6;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .info-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(97, 218, 251, 0.1) 0%, transparent 70%);
+      transition: all 0.5s;
+    }
+
+    .info-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 35px rgba(30, 95, 140, 0.3);
+      border-color: #61dafb;
+    }
+
+    .info-card:hover::before {
+      top: -10%;
+      right: -10%;
+    }
+
+    .info-card h3 {
+      color: #0d3b66;
+      margin-top: 0;
+      font-size: 1.6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .info-card h4 {
+      color: #1e5f8c;
+      margin-top: 0;
+      font-size: 1.4rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .info-card p {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Map Section */
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .map-card {
+      background: linear-gradient(135deg, #e3f7ff 0%, #ffffff 100%);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      border-left: 5px solid #4ecdc4;
+      transition: all 0.3s;
+    }
+
+    .map-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 10px 30px rgba(78, 205, 196, 0.3);
+    }
+
+    .map-card h4 {
+      color: #0d3b66;
+      margin-top: 0;
+      font-size: 1.3rem;
+    }
+
+    /* Feature Box */
+    .feature-box {
+      background: linear-gradient(135deg, #d4e9f7 0%, #e8f4f8 100%);
+      padding: 3rem;
+      border-radius: 15px;
+      margin: 3rem 0;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      border: 3px solid #61dafb;
+    }
+
+    .feature-box h3 {
+      color: #0d3b66;
+      margin-top: 0;
+      font-size: 2rem;
+    }
+
+    .feature-box p {
+      color: #1a3a52;
+      font-size: 1.15rem;
+    }
+
+    .feature-box ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .feature-box li {
+      color: #1a3a52;
+      font-size: 1.1rem;
+      margin: 1rem 0;
+      padding-left: 2.5rem;
+      position: relative;
+    }
+
+    .feature-box li:before {
+      content: "❄️";
+      position: absolute;
+      left: 0;
+      font-size: 1.3rem;
+    }
+
+    /* Conservation Alert */
+    .alert-box {
+      background: linear-gradient(135deg, #fff9e6 0%, #ffe4b3 100%);
+      padding: 3rem;
+      border-radius: 15px;
+      margin: 3rem 0;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      border: 4px solid #ffa500;
+      text-align: center;
+    }
+
+    .alert-box h3 {
+      color: #cc6600;
+      font-size: 2.2rem;
+      margin-top: 0;
+    }
+
+    .alert-box p {
+      color: #995200;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    /* List Styles */
+    .styled-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .styled-list li {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+      margin: 1rem 0;
+      padding: 1.5rem;
+      border-radius: 10px;
+      border-left: 5px solid #4ecdc4;
+      font-size: 1.1rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+    }
+
+    .styled-list li:hover {
+      transform: translateX(8px);
+      box-shadow: 0 5px 20px rgba(78, 205, 196, 0.3);
+    }
+
+    /* Quiz Section */
+    .quiz-wrapper {
+      background: linear-gradient(135deg, #ffffff 0%, #e3f7ff 100%);
+      padding: 3rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      max-width: 1000px;
+      margin: 0 auto;
+      border: 4px solid #61dafb;
+    }
+
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .quiz-header h3 {
+      color: #0d3b66;
+      font-size: 2.3rem;
+      margin: 0 0 1rem 0;
+      font-weight: 700;
+    }
+
+    .quiz-progress {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      max-width: 400px;
+      height: 12px;
+      background: #d4e9f7;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #2c7da0 0%, #61dafb 100%);
+      transition: width 0.4s ease;
+      border-radius: 20px;
+    }
+
+    .question-counter {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0d3b66;
+      min-width: 120px;
+      text-align: center;
+      background: #d4e9f7;
+      padding: 0.5rem 1.2rem;
+      border-radius: 20px;
+    }
+
+    .quiz-question {
+      display: none;
+      padding: 3rem;
+      background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+      border-radius: 20px;
+      margin-bottom: 2rem;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      border: 3px solid #b8e0f6;
+      min-height: 450px;
+    }
+
+    .quiz-question.active {
+      display: block;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .quiz-question h4 {
+      font-size: 1.5rem;
+      color: #0d3b66;
+      margin-bottom: 2.5rem;
+      font-weight: 600;
+      line-height: 1.6;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid #d4e9f7;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    .quiz-option {
+      background: #ffffff;
+      padding: 1.5rem;
+      border: 3px solid #d4e9f7;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #1a3a52;
+      text-align: center;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-option::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(97, 218, 251, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .quiz-option:hover::before {
+      left: 100%;
+    }
+
+    .quiz-option:hover {
+      border-color: #61dafb;
+      background: #f0f9ff;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(97, 218, 251, 0.3);
+    }
+
+    .quiz-option.selected {
+      border-color: #2c7da0;
+      background: linear-gradient(135deg, #d4e9f7 0%, #e8f4f8 100%);
+      color: #0d3b66;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(44, 125, 160, 0.3);
+    }
+
+    .quiz-option.correct {
+      border-color: #4ecdc4;
+      background: linear-gradient(135deg, #d4f4f1 0%, #e6fff9 100%);
+      color: #006b5e;
+      font-weight: 700;
+    }
+
+    .quiz-option.correct::after {
+      content: '✓';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 1.5rem;
+      color: #006b5e;
+    }
+
+    .quiz-option.incorrect {
+      border-color: #ff6b6b;
+      background: linear-gradient(135deg, #ffe0e0 0%, #ffeded 100%);
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    .quiz-option.incorrect::after {
+      content: '✗';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 1.5rem;
+      color: #c92a2a;
+    }
+
+    .quiz-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .quiz-btn {
+      background: linear-gradient(135deg, #2c7da0 0%, #1e5f8c 100%);
+      color: white;
+      padding: 1.1rem 2.8rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(30, 95, 140, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .quiz-btn:hover {
+      background: linear-gradient(135deg, #1e5f8c 0%, #0d3b66 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(30, 95, 140, 0.5);
+    }
+
+    .quiz-btn:disabled {
+      background: linear-gradient(135deg, #b0bec5 0%, #90a4ae 100%);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+      opacity: 0.6;
+    }
+
+    .quiz-btn.secondary {
+      background: linear-gradient(135deg, #7f8c8d 0%, #95a5a6 100%);
+    }
+
+    .quiz-btn.secondary:hover {
+      background: linear-gradient(135deg, #6c7a7b 0%, #7f8c8d 100%);
+    }
+
+    .quiz-results {
+      display: none;
+      text-align: center;
+      padding: 4rem;
+      background: linear-gradient(135deg, #d4f4f1 0%, #e6fff9 100%);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      border: 4px solid #4ecdc4;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .quiz-results.show {
+      display: block;
+    }
+
+    .quiz-results h3 {
+      color: #006b5e;
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+    }
+
+    .score-display {
+      font-size: 4rem;
+      font-weight: 900;
+      color: #2c7da0;
+      margin: 2rem 0;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .quiz-results p {
+      font-size: 1.4rem;
+      color: #006b5e;
+      margin-bottom: 2.5rem;
+      font-weight: 600;
+    }
+
+    .results-message {
+      font-size: 1.2rem;
+      color: #1a3a52;
+      margin: 1.5rem 0;
+      font-style: italic;
+    }
+
+    /* Footer */
+    .footer-wrapper {
+      width: 100%;
+      background: linear-gradient(135deg, #0d3b66 0%, #1e5f8c 100%);
+      border-top: 4px solid #61dafb;
+    }
+
+    footer {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    footer p {
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero p {
+        font-size: 1.2rem;
+      }
+
+      h2 {
+        font-size: 2.2rem;
+      }
+
+      .nav-links {
+        gap: 1rem;
+        font-size: 0.9rem;
+      }
+
+      .quiz-wrapper {
+        padding: 1.5rem;
+      }
+
+      .quiz-question {
+        padding: 2rem;
+        min-height: auto;
+      }
+
+      .quiz-options {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .quiz-controls {
+        flex-direction: column;
+      }
+
+      .quiz-btn {
+        width: 100%;
+        padding: 1rem;
+      }
+
+      .quiz-progress {
+        flex-direction: column;
+      }
+
+      .progress-bar-container {
+        max-width: 100%;
+      }
+
+      .score-display {
+        font-size: 3rem;
+      }
+
+      .quiz-results h3 {
+        font-size: 2rem;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .map-grid {
+        grid-template-columns: 1fr;
+      }
+
+      section {
+        padding: 2rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body><!-- Snowflakes -->
+  <div class="snowflake" style="left: 10%; animation-duration: 10s; animation-delay: 0s;">
+   ❄
+  </div>
+  <div class="snowflake" style="left: 20%; animation-duration: 12s; animation-delay: 2s;">
+   ❄
+  </div>
+  <div class="snowflake" style="left: 30%; animation-duration: 11s; animation-delay: 4s;">
+   ❄
+  </div>
+  <div class="snowflake" style="left: 40%; animation-duration: 13s; animation-delay: 1s;">
+   ❄
+  </div>
+  <div class="snowflake" style="left: 50%; animation-duration: 10s; animation-delay: 3s;">
+   ❄
+  </div>
+  <div class="snowflake" style="left: 60%; animation-duration: 12s; animation-delay: 5s;">
+   ❄
+  </div>
+  <div class="snowflake" style="left: 70%; animation-duration: 11s; animation-delay: 0s;">
+   ❄
+  </div>
+  <div class="snowflake" style="left: 80%; animation-duration: 13s; animation-delay: 2s;">
+   ❄
+  </div>
+  <div class="snowflake" style="left: 90%; animation-duration: 10s; animation-delay: 4s;">
+   ❄
+  </div><!-- Navigation -->
+  <div class="nav-wrapper">
+   <nav>
+    <div class="logo" id="site-title">
+     ❄️ Tundra Explorer
+    </div>
+    <ul class="nav-links">
+     <li><a href="#about">About</a></li>
+     <li><a href="#animals">Animals</a></li>
+     <li><a href="#adaptations">Adaptations</a></li>
+     <li><a href="#plants">Plants</a></li>
+     <li><a href="#fun-facts">Fun Facts</a></li>
+     <li><a href="#climate">Climate</a></li>
+     <li><a href="#map">Map</a></li>
+     <li><a href="#people">People</a></li>
+     <li><a href="#conservation">Conservation</a></li>
+     <li><a href="#quiz">Quiz</a></li>
+    </ul>
+   </nav>
+  </div><!-- Hero Section -->
+  <div class="hero-wrapper">
+   <div class="hero">
+    <h1 id="hero-heading">The Tundra Biome</h1>
+    <p id="hero-subheading">Exploring Earth's coldest and most extreme ecosystem</p>
+   </div>
+  </div><!-- Main Content -->
+  <div class="content-wrapper">
+   <main class="main-content"><!-- About Section -->
+    <section id="about">
+     <h2>What is a Tundra?</h2>
+     <div class="intro-text">
+      <p><strong>Welcome to the frozen world of the tundra!</strong> The tundra is one of Earth's most extreme and fascinating biomes. The word "tundra" comes from the Finnish word "tunturi" which means "treeless plain" - and that's exactly what it is!</p>
+     </div>
+     <p>The tundra is one of the coldest places on Earth! It's a frozen land where almost no trees can grow because it's so cold and windy. Even though it's super cold, lots of amazing animals and plants live there! They have special ways to survive in the freezing temperatures.</p>
+     <p>There are three main types of tundra around the world, each with its own unique characteristics and challenges. Let's explore them all!</p>
+     <div class="info-grid">
+      <div class="info-card">
+       <h3>🌍 Arctic Tundra</h3>
+       <p>This tundra is found way up north near the North Pole, circling the top of our planet! Winter temperatures can drop to -34°C (that's FREEZING!). Even summer only gets to about 10°C - you'd need a jacket all year!</p>
+       <p><strong>Found in:</strong> Northern Canada, Alaska, Greenland, Iceland, Northern Russia, and Scandinavia.</p>
+       <p><strong>Special feature:</strong> During summer, the sun never sets! It's called the "Midnight Sun" and you can play outside at midnight!</p>
+      </div>
+      <div class="info-card">
+       <h3>⛰️ Alpine Tundra</h3>
+       <p>This type is found on top of really tall mountains all around the world. It's so high up that trees can't grow! The air is thin and it's windy and cold all the time.</p>
+       <p><strong>Found in:</strong> Rocky Mountains, Alps, Himalayas, and Andes - basically on top of tall mountains everywhere!</p>
+       <p><strong>Special feature:</strong> Unlike Arctic tundra, alpine tundra doesn't have permafrost everywhere because the sun is stronger at high altitudes.</p>
+      </div>
+      <div class="info-card">
+       <h3>❄️ Antarctic Tundra</h3>
+       <p>This is the coldest tundra of all! It's in Antarctica at the South Pole. It's so extreme that only a few tough plants and animals can survive there.</p>
+       <p><strong>Found in:</strong> Antarctica and some sub-Antarctic islands.</p>
+       <p><strong>Special feature:</strong> The coldest temperature ever recorded on Earth was here: -89.2°C! That's colder than a freezer times 10!</p>
+      </div>
+     </div>
+     <div class="feature-box">
+      <h3>🔍 Cool Tundra Characteristics</h3>
+      <ul>
+       <li><strong>Growing Season:</strong> Only 50-60 days per year! Plants have to grow super fast!</li>
+       <li><strong>Precipitation:</strong> Less than 25cm per year - that's drier than some deserts!</li>
+       <li><strong>Permafrost:</strong> The ground stays frozen year-round, sometimes for thousands of years!</li>
+       <li><strong>Biodiversity:</strong> Fewer species than other biomes, but they're all super specialized!</li>
+       <li><strong>Soil:</strong> Very thin and nutrient-poor because of the cold and short growing season</li>
+      </ul>
+     </div>
+    </section><!-- Animals Section -->
+    <section id="animals">
+     <h2>Tundra Animals</h2>
+     <p>The tundra is home to some of the coolest animals on Earth! They all have special tricks to stay warm and find food in the freezing cold. From massive polar bears to tiny lemmings, each creature has adapted perfectly to this harsh environment.</p>
+     <div class="info-grid">
+      <div class="info-card">
+       <h3>🐻‍❄️ Polar Bears</h3>
+       <p>These huge white bears are the kings of the Arctic! They have super thick fur and a layer of fat up to 4 inches thick to keep warm. Polar bears can swim for hours and smell seals from almost 1 mile away through 3 feet of ice!</p>
+       <p><strong>Size:</strong> Males can weigh up to 700kg - that's heavier than 10 kids combined!</p>
+       <p><strong>Diet:</strong> Mainly seals, but they're not picky eaters!</p>
+       <p><strong>Superpower:</strong> Their fur is actually transparent (not white!), and their skin underneath is black to absorb heat from the sun.</p>
+      </div>
+      <div class="info-card">
+       <h3>🦊 Arctic Foxes</h3>
+       <p>Arctic foxes have a magical power - their fur changes color! In summer it's brown or gray to match the ground, and in winter it turns pure white to hide in the snow. They're like nature's chameleons!</p>
+       <p><strong>Special Skill:</strong> They can hear lemmings moving under the snow and pounce through 3 feet of snow to catch them!</p>
+       <p><strong>Warm Coat:</strong> Their fur is the warmest of any mammal! It keeps them toasty at -70°C!</p>
+      </div>
+      <div class="info-card">
+       <h3>🦌 Caribou (Reindeer)</h3>
+       <p>Yes, real reindeer exist! They travel in huge groups called herds - sometimes with over 100,000 animals! Their hooves work like snowshoes so they don't sink in the snow, and they change with the seasons to help dig through ice.</p>
+       <p><strong>Migration Masters:</strong> They travel up to 3,000 miles each year - that's like walking from New York to Los Angeles!</p>
+       <p><strong>Cool Fact:</strong> Both males AND females grow antlers! They're the only deer species where females have antlers too.</p>
+      </div>
+      <div class="info-card">
+       <h3>🦉 Snowy Owls</h3>
+       <p>These beautiful white owls have feathers covering their entire body - even their feet and toes! This keeps them super toasty. They can turn their heads 270 degrees (almost all the way around!) to look for prey.</p>
+       <p><strong>Hunting Style:</strong> They hunt during the day, unlike most owls! They need to because of the long Arctic days.</p>
+       <p><strong>Diet:</strong> A single snowy owl can eat 1,600 lemmings in a year!</p>
+      </div>
+      <div class="info-card">
+       <h3>🐧 Penguins</h3>
+       <p>Penguins live in the Antarctic tundra! They waddle on land but are super fast swimmers underwater, reaching speeds of 22 mph. They huddle together in groups of thousands to stay warm in blizzards.</p>
+       <p><strong>Teamwork:</strong> Emperor penguins take turns being on the outside of the huddle, rotating so everyone gets a turn in the warm center!</p>
+       <p><strong>Diving Depth:</strong> Emperor penguins can dive 1,800 feet deep and hold their breath for 22 minutes!</p>
+      </div>
+      <div class="info-card">
+       <h3>🐺 Arctic Wolves</h3>
+       <p>These white wolves are smaller than regular wolves and have shorter ears and legs to conserve heat. They live in packs of 7-10 wolves and work together to hunt muskoxen and caribou.</p>
+       <p><strong>Survival Experts:</strong> They can survive months without sunlight during the Arctic winter!</p>
+       <p><strong>Tough Eaters:</strong> They can go weeks without food, then eat 20 pounds of meat in one meal!</p>
+      </div>
+      <div class="info-card">
+       <h3>🦫 Lemmings</h3>
+       <p>These small, furry rodents are super important to the tundra! They're food for many predators like foxes, owls, and wolves. Lemmings stay active all winter long under the snow!</p>
+       <p><strong>Fast Breeders:</strong> They can have babies every 3 weeks! A female can have up to 12 babies at once!</p>
+       <p><strong>Myth Buster:</strong> The myth about lemmings jumping off cliffs isn't true - they're actually very good at surviving!</p>
+      </div>
+      <div class="info-card">
+       <h3>🦭 Seals</h3>
+       <p>Many seal species live in tundra waters! They have thick blubber to stay warm and can hold their breath for a really long time while hunting fish.</p>
+       <p><strong>Breathing Holes:</strong> They maintain breathing holes in the ice by scratching it with their claws!</p>
+       <p><strong>Baby Seals:</strong> Seal pups are born with white fluffy fur that keeps them extra warm!</p>
+      </div>
+     </div>
+    </section><!-- Adaptations Section -->
+    <section id="adaptations">
+     <h2>Survival Adaptations</h2>
+     <p>Living in the tundra is like living on another planet! Animals and plants need incredible superpowers to survive. Let's discover the amazing ways creatures have adapted to this frozen world!</p>
+     <div class="feature-box">
+      <h3>🔥 Staying Warm in Freezing Temperatures</h3>
+      <p>The biggest challenge in the tundra is staying warm! Here's how animals do it:</p>
+      <ul>
+       <li><strong>Thick Fur &amp; Blubber:</strong> Polar bears have two layers of fur PLUS 4 inches of fat underneath!</li>
+       <li><strong>Small Ears &amp; Tails:</strong> Smaller body parts mean less heat loss! Arctic foxes have tiny ears compared to desert foxes.</li>
+       <li><strong>Compact Bodies:</strong> Round, compact shapes hold heat better than long, skinny shapes!</li>
+       <li><strong>Counter-Current Heat Exchange:</strong> Blood vessels in legs transfer heat from warm blood to cold blood, keeping feet from freezing!</li>
+       <li><strong>Huddling Together:</strong> Muskoxen form circles with babies in the middle to share warmth!</li>
+      </ul>
+     </div>
+     <div class="info-grid">
+      <div class="info-card">
+       <h4>🎨 Camouflage Masters</h4>
+       <p>Many tundra animals change color with the seasons! Arctic foxes, Arctic hares, and ptarmigans (a type of bird) turn white in winter and brown in summer. This helps them hide from predators and sneak up on prey!</p>
+      </div>
+      <div class="info-card">
+       <h4>🏃 Migration Strategies</h4>
+       <p>Many animals don't stick around for the brutal winter! Caribou migrate south, Arctic terns fly all the way to Antarctica (20,000 miles!), and whales swim to warmer waters. It's the ultimate winter vacation!</p>
+      </div>
+      <div class="info-card">
+       <h4>😴 Hibernation Tricks</h4>
+       <p>Some animals sleep through the worst weather! Arctic ground squirrels can lower their body temperature below freezing - their blood gets super cooled but doesn't freeze! They're like living popsicles!</p>
+      </div>
+      <div class="info-card">
+       <h4>🍽️ Finding Food</h4>
+       <p>Food is scarce in winter! Animals have special tricks: caribou use their antlers to dig through snow, lemmings store food in underground burrows, and snowy owls can hear prey moving under 12 inches of snow!</p>
+      </div>
+     </div>
+    </section><!-- Plants Section -->
+    <section id="plants">
+     <h2>Tundra Plants</h2>
+     <p>Plants in the tundra are the ultimate survivors! They grow really close to the ground to hide from the wind and survive in soil that's only thawed for a few months each year. Despite the challenges, over 1,700 species of plants live in the Arctic tundra!</p>
+     <div class="info-grid">
+      <div class="info-card">
+       <h3>🌸 Arctic Flowers</h3>
+       <p>Arctic poppies, purple saxifrage, and Arctic lupines add splashes of color to the white landscape! They grow in cushion-like clusters to trap heat and protect themselves from wind.</p>
+       <p><strong>Speed Champions:</strong> Some flowers bloom in just 24 hours once the temperature warms up!</p>
+       <p><strong>Sun Trackers:</strong> Arctic poppies follow the sun across the sky like tiny solar panels, warming up to 10°C warmer than the air!</p>
+      </div>
+      <div class="info-card">
+       <h3>🍄 Lichens &amp; Mosses</h3>
+       <p>These are the superheroes of tundra plants! Lichens are actually two organisms (fungus and algae) living together. Some lichens are over 4,000 years old - they were alive when the pyramids were built!</p>
+       <p><strong>Caribou Food:</strong> Reindeer moss (actually a lichen!) is the main food for caribou in winter.</p>
+       <p><strong>Rainbow Colors:</strong> Lichens come in orange, yellow, green, gray, and even bright red!</p>
+      </div>
+      <div class="info-card">
+       <h3>🌿 Dwarf Shrubs</h3>
+       <p>Tiny willow and birch trees in the tundra are only a few inches tall! Full-grown "trees" might be 100 years old but only 6 inches high! They grow sideways instead of up to avoid harsh winds.</p>
+       <p><strong>Ancient Survivors:</strong> Some have been alive for centuries, growing incredibly slowly!</p>
+      </div>
+      <div class="info-card">
+       <h3>🌾 Cotton Grass</h3>
+       <p>Despite its name, cotton grass is actually a type of sedge! It has fluffy white tops that look like cotton balls. These help the seeds float on the wind and also provide insulation for the plant.</p>
+       <p><strong>Important Food:</strong> Many birds and animals eat cotton grass seeds and roots!</p>
+      </div>
+     </div>
+     <div class="feature-box">
+      <h3>🌱 Plant Survival Strategies</h3>
+      <ul>
+       <li><strong>Low Growth:</strong> Growing close to the ground helps plants hide from freezing winds!</li>
+       <li><strong>Dark Colors:</strong> Dark leaves absorb more sunlight and warmth than light-colored leaves!</li>
+       <li><strong>Shallow Roots:</strong> Roots spread out wide instead of deep because of the frozen permafrost!</li>
+       <li><strong>Fuzzy Coating:</strong> Tiny hairs on leaves and stems trap warm air and protect from frost!</li>
+       <li><strong>Fast Growing:</strong> Plants have to complete their whole life cycle in just 50-60 days!</li>
+       <li><strong>Clonal Growth:</strong> Many plants reproduce by cloning themselves rather than making seeds, which is faster!</li>
+      </ul>
+     </div>
+    </section><!-- Fun Facts Section -->
+    <section id="fun-facts">
+     <h2>Interesting Tundra Facts</h2>
+     <div class="info-grid">
+      <div class="info-card">
+       <h3>🦟 Mosquito Madness!</h3>
+       <p>In summer, the tundra has BILLIONS of mosquitoes! They appear in huge swarms when the ice melts. Some caribou lose up to a cup of blood per week from mosquito bites! The mosquitoes can be so thick they look like clouds!</p>
+       <p><strong>Why so many?</strong> All the melted snow creates millions of tiny ponds - perfect mosquito nurseries!</p>
+      </div>
+      <div class="info-card">
+       <h3>🌸 Super Speed Flowers</h3>
+       <p>Arctic flowers can bloom in just ONE DAY! They have to grow super fast because summer is so short. Some flowers even grow through snow! The moment the temperature hits 0°C, they burst into bloom!</p>
+      </div>
+      <div class="info-card">
+       <h3>🐻 Polar Bear Swimming</h3>
+       <p>Polar bears can swim for more than 200 miles without stopping! They paddle with their huge front paws and can hold their breath for 2 minutes underwater. The longest recorded swim was 426 miles over 9 days!</p>
+      </div>
+      <div class="info-card">
+       <h3>🌈 Rainbow Lichens</h3>
+       <p>Tundra lichens come in amazing colors - orange, yellow, green, and even bright red! Some lichens are over 4,000 years old - older than the pyramids! They grow less than 1 millimeter per year!</p>
+      </div>
+      <div class="info-card">
+       <h3>🦌 Super Jump!</h3>
+       <p>Caribou can run 50 miles per hour and jump 6 feet high! Baby caribou can outrun a human when they're only ONE DAY OLD. Talk about fast babies! They need this speed to escape predators right away!</p>
+      </div>
+      <div class="info-card">
+       <h3>❄️ Snowflake Science</h3>
+       <p>Every snowflake that falls on the tundra is unique - no two are exactly the same! Scientists have found snowflakes with over 100 different designs. A single snowflake can have up to 200 ice crystals!</p>
+      </div>
+      <div class="info-card">
+       <h3>🌍 Tundra Size</h3>
+       <p>The tundra covers about 20% of Earth's land surface! That's an area the size of North America! If you put all the tundra together, it would be the world's second-largest biome after forests!</p>
+      </div>
+      <div class="info-card">
+       <h3>🧊 Permafrost Time Capsule</h3>
+       <p>Scientists have found 30,000-year-old frozen animals perfectly preserved in the permafrost! They've discovered woolly mammoths, cave lions, and ancient horses. Some still have their fur and skin!</p>
+      </div>
+     </div>
+     <div class="alert-box">
+      <h3>🤯 Mind-Blowing Fact!</h3>
+      <p>The Arctic tundra contains nearly 14% of all the carbon stored on Earth! That's twice as much carbon as in all the world's forests combined! This makes protecting the tundra super important for fighting climate change!</p>
+     </div>
+    </section><!-- Climate Section -->
+    <section id="climate">
+     <h2>Tundra Climate</h2>
+     <p>The tundra has some of the most extreme weather on our planet! Let's explore what makes it so special (and so cold!). The climate is one of the harshest on Earth, but it's also what makes the tundra so unique and special!</p>
+     <div class="info-grid">
+      <div class="info-card">
+       <h3>🌡️ Temperature</h3>
+       <p>In winter, it can get down to -34°C or even colder! The coldest ever recorded was -89.2°C in Antarctica! That's way colder than your freezer at home. Summer is still chilly at only 3-12°C. Brrr!</p>
+       <p><strong>Daily Swings:</strong> Temperature can change by 30°C in a single day during summer!</p>
+      </div>
+      <div class="info-card">
+       <h3>🌨️ Snow &amp; Rain</h3>
+       <p>The tundra is like a frozen desert! It gets less than 25 cm of rain and snow per year - that's drier than some actual deserts! Most precipitation falls as snow, which can stay on the ground for 8-9 months!</p>
+       <p><strong>Winter Storms:</strong> Blizzards can last for weeks with winds over 100 mph!</p>
+      </div>
+      <div class="info-card">
+       <h3>🧊 Permafrost</h3>
+       <p>Deep underground, the soil is frozen FOREVER! This is called permafrost, and it can be up to 1,500 feet thick! It never melts, even in summer. This frozen ground stops big trees from growing deep roots.</p>
+       <p><strong>Ancient Ice:</strong> Some permafrost has been frozen for over 700,000 years!</p>
+      </div>
+      <div class="info-card">
+       <h3>☀️ Crazy Daylight</h3>
+       <p>Here's something wild - in summer, the sun stays up ALL day AND night! You could play outside at midnight in bright sunshine! In winter, it's dark for 24 hours (or longer!). Imagine that!</p>
+       <p><strong>Polar Night:</strong> In the far north, the sun doesn't rise for several months in winter!</p>
+      </div>
+     </div>
+     <div class="feature-box">
+      <h3>🌍 Why the Tundra Matters</h3>
+      <p>The tundra is really important for our planet! Here's why we need to protect it:</p>
+      <ul>
+       <li><strong>Carbon Storage:</strong> The frozen soil stores massive amounts of carbon. If it melts, it could release greenhouse gases into the atmosphere!</li>
+       <li><strong>Fresh Water:</strong> The tundra holds about 30% of Earth's freshwater in its frozen permafrost and ice!</li>
+       <li><strong>Unique Biodiversity:</strong> Nowhere else on Earth has these specialized animals and plants!</li>
+       <li><strong>Climate Regulation:</strong> The white snow reflects sunlight back to space, helping cool our planet!</li>
+       <li><strong>Scientific Research:</strong> Scientists study the tundra to learn about climate change and Earth's history!</li>
+      </ul>
+     </div>
+    </section><!-- Map Section -->
+    <section id="map">
+     <h2>Tundra Around the World</h2>
+     <p>The tundra isn't just in one place - it circles the entire top of our planet and sits on top of the tallest mountains! Let's explore where you can find this amazing biome!</p>
+     <div class="map-grid">
+      <div class="map-card">
+       <h4>🇨🇦 Canada</h4>
+       <p>Canada has HUGE areas of Arctic tundra in the far north! Places like Nunavut, Northwest Territories, and northern parts of provinces are covered in tundra. About 1/3 of Canada's land is tundra!</p>
+       <p><strong>Famous Spot:</strong> Churchill, Manitoba - "Polar Bear Capital of the World!"</p>
+      </div>
+      <div class="map-card">
+       <h4>������🇸 Alaska</h4>
+       <p>The northern part of Alaska is covered in Arctic tundra! The North Slope and parts of the Arctic National Wildlife Refuge are amazing tundra regions.</p>
+       <p><strong>Cool Place:</strong> Barrow (Utqiaġvik) - the northernmost city in the USA!</p>
+      </div>
+      <div class="map-card">
+       <h4>🇷🇺 Russia</h4>
+       <p>Russia has the BIGGEST tundra area in the world! It stretches across the entire northern coast of Siberia - that's thousands of miles!</p>
+       <p><strong>Massive Size:</strong> Over 3 million square miles of tundra!</p>
+      </div>
+      <div class="map-card">
+       <h4>🇬�� Greenland</h4>
+       <p>Most of Greenland is covered in ice sheets, but the coastal areas have beautiful tundra! It's one of the most remote tundra regions on Earth.</p>
+       <p><strong>Ice Sheet:</strong> 80% of Greenland is covered by ice up to 2 miles thick!</p>
+      </div>
+      <div class="map-card">
+       <h4>🇮🇸 Iceland</h4>
+       <p>Iceland has patches of tundra, especially in the interior highlands! It's a mix of volcanic landscapes and frozen tundra - super unique!</p>
+      </div>
+      <div class="map-card">
+       <h4>🏔️ Mountain Ranges</h4>
+       <p>Alpine tundra exists on tall mountains worldwide! The Rocky Mountains, Alps, Himalayas, and Andes all have tundra at their peaks!</p>
+       <p><strong>Different but Similar:</strong> Alpine tundra has similar plants and conditions but no permafrost everywhere!</p>
+      </div>
+      <div class="map-card">
+       <h4>🇦🇶 Antarctica</h4>
+       <p>The coldest tundra of all! Only about 2% of Antarctica is ice-free tundra, but it's home to penguins, seals, and tough lichens!</p>
+       <p><strong>Extreme Cold:</strong> Temperatures can drop to -60°C even in "summer!"</p>
+      </div>
+      <div class="map-card">
+       <h4>🌊 Sub-Antarctic Islands</h4>
+       <p>Small islands near Antarctica like South Georgia and the Kerguelen Islands have tundra! They're home to millions of penguins and seals!</p>
+      </div>
+     </div>
+    </section><!-- Indigenous People Section -->
+    <section id="people">
+     <h2>People of the Tundra</h2>
+     <p>Humans have lived in the tundra for thousands of years! Indigenous peoples have developed amazing ways to survive and thrive in this harsh environment. They have deep knowledge about the land, animals, and how to live in harmony with nature.</p>
+     <div class="info-grid">
+      <div class="info-card">
+       <h3>🏔�� Inuit People</h3>
+       <p>The Inuit people live across the Arctic regions of Canada, Greenland, and Alaska. They're expert hunters and have lived in the tundra for over 5,000 years! They traditionally hunt seals, whales, caribou, and fish.</p>
+       <p><strong>Amazing Skills:</strong> They can build igloos (snow houses) in just 2 hours!</p>
+      </div>
+      <div class="info-card">
+       <h3>🦌 Sami People</h3>
+       <p>The Sami people live in northern Scandinavia (Norway, Sweden, Finland, and Russia). Many Sami are reindeer herders, following the caribou migrations across the tundra!</p>
+       <p><strong>Traditional Life:</strong> They've been herding reindeer for over 2,000 years!</p>
+      </div>
+      <div class="info-card">
+       <h3>🇷🇺 Nenets People</h3>
+       <p>The Nenets live in northern Russia and are nomadic reindeer herders. They move their camps with the seasons, following their herds across the tundra in traditional conical tents called chums!</p>
+       <p><strong>Migration:</strong> Some families travel over 600 miles each year!</p>
+      </div>
+     </div>
+     <div class="feature-box">
+      <h3>🎯 Traditional Tundra Knowledge</h3>
+      <p>Indigenous peoples have incredible knowledge that helps them survive:</p>
+      <ul>
+       <li><strong>Weather Reading:</strong> They can predict weather by watching animal behavior and cloud patterns!</li>
+       <li><strong>Ice Navigation:</strong> Experts at reading ice conditions to know what's safe for travel!</li>
+       <li><strong>Animal Tracking:</strong> Can find animals by reading tiny signs in the snow!</li>
+       <li><strong>Plant Medicine:</strong> Know which tundra plants can heal different illnesses!</li>
+       <li><strong>Survival Skills:</strong> Can build shelters, find food, and stay warm in extreme conditions!</li>
+      </ul>
+     </div>
+    </section><!-- Conservation Section -->
+    <section id="conservation">
+     <h2>Protecting the Tundra</h2>
+     <p>The tundra is facing big challenges from climate change and human activity. The frozen ground is starting to melt, which releases greenhouse gases and changes the whole ecosystem. We need to protect this amazing place for future generations!</p>
+     <div class="alert-box">
+      <h3>⚠️ Tundra in Danger!</h3>
+      <p>Climate change is warming the Arctic twice as fast as the rest of the world! This is called "Arctic Amplification" and it's causing major problems for tundra ecosystems.</p>
+     </div>
+     <div class="info-grid">
+      <div class="info-card">
+       <h3>🌡️ Rising Temperatures</h3>
+       <p>The Arctic is warming faster than anywhere else on Earth! This causes permafrost to melt, which releases carbon dioxide and methane - making climate change even worse!</p>
+       <p><strong>The Problem:</strong> When permafrost melts, it releases gases that have been trapped for thousands of years!</p>
+      </div>
+      <div class="info-card">
+       <h3>🐻 Struggling Wildlife</h3>
+       <p>Animals are losing their habitat as ice melts! Polar bears have to swim farther to find food, and some species are moving north as their traditional homes become too warm.</p>
+       <p><strong>Adaptation Challenge:</strong> Some animals can't adapt fast enough to the rapid changes!</p>
+      </div>
+      <div class="info-card">
+       <h3>🏭 Pollution Threats</h3>
+       <p>Even though few people live in the tundra, pollution from other places affects it! Chemicals travel through the air and accumulate in the Arctic food chain.</p>
+      </div>
+      <div class="info-card">
+       <h3>⛏️ Resource Extraction</h3>
+       <p>Mining and oil drilling can damage tundra ecosystems. The tundra is very fragile and vehicle tracks can last for decades!</p>
+      </div>
+     </div>
+     <div class="feature-box">
+      <h3>💚 How YOU Can Help!</h3>
+      <p>Even though you might live far from the tundra, you can still make a difference!</p>
+      <ul>
+       <li><strong>Reduce Carbon Footprint:</strong> Walk, bike, or carpool instead of driving! This helps slow climate change!</li>
+       <li><strong>Save Energy:</strong> Turn off lights, unplug devices, and use less heating/cooling!</li>
+       <li><strong>Learn &amp; Share:</strong> Tell others about the tundra and why it's important!</li>
+       <li><strong>Support Conservation:</strong> Support organizations that protect Arctic wildlife and ecosystems!</li>
+       <li><strong>Reduce Plastic:</strong> Plastic pollution eventually makes its way to the Arctic!</li>
+       <li><strong>Make Sustainable Choices:</strong> Choose products that don't harm the environment!</li>
+      </ul>
+     </div>
+    </section><!-- Quiz Section -->
+    <section id="quiz">
+     <h2>Test Your Tundra Knowledge</h2>
+     <div class="quiz-wrapper">
+      <div class="quiz-header">
+       <h3>How much did you learn? Take the quiz!</h3>
+       <div class="quiz-progress">
+        <div class="question-counter"><span id="current-question">1</span> / <span id="total-questions">10</span>
+        </div>
+        <div class="progress-bar-container">
+         <div class="progress-bar" id="progress-bar"></div>
+        </div>
+       </div>
+      </div>
+      <div id="quiz-area">
+       <div class="quiz-question active" data-question="0">
+        <h4>Question 1: What does "tundra" mean?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          Frozen desert
+         </div>
+         <div class="quiz-option" data-correct="true">
+          Treeless plain
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Cold mountain
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Ice world
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="1">
+        <h4>Question 2: What is permafrost?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          Ice on lakes
+         </div>
+         <div class="quiz-option" data-correct="true">
+          Permanently frozen ground
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Winter snow
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Frozen water
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="2">
+        <h4>Question 3: What special ability does the Arctic fox have?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          It can fly
+         </div>
+         <div class="quiz-option" data-correct="true">
+          Its fur changes color
+         </div>
+         <div class="quiz-option" data-correct="false">
+          It breathes underwater
+         </div>
+         <div class="quiz-option" data-correct="false">
+          It hibernates all winter
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="3">
+        <h4>Question 4: How long is the tundra growing season?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          All year
+         </div>
+         <div class="quiz-option" data-correct="false">
+          6 months
+         </div>
+         <div class="quiz-option" data-correct="true">
+          About 50-60 days
+         </div>
+         <div class="quiz-option" data-correct="false">
+          1 week
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="4">
+        <h4>Question 5: What happens to daylight in summer in the Arctic tundra?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          It's dark all day
+         </div>
+         <div class="quiz-option" data-correct="true">
+          The sun stays up 24 hours
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Normal day and night
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Only 2 hours of light
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="5">
+        <h4>Question 6: What color is a polar bear's skin underneath its fur?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          White
+         </div>
+         <div class="quiz-option" data-correct="true">
+          Black
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Pink
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Gray
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="6">
+        <h4>Question 7: How much precipitation does the tundra get per year?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          Over 100 cm
+         </div>
+         <div class="quiz-option" data-correct="false">
+          50-75 cm
+         </div>
+         <div class="quiz-option" data-correct="true">
+          Less than 25 cm
+         </div>
+         <div class="quiz-option" data-correct="false">
+          No precipitation at all
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="7">
+        <h4>Question 8: Which animal can hear prey moving under the snow?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          Polar bears
+         </div>
+         <div class="quiz-option" data-correct="true">
+          Arctic foxes
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Caribou
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Penguins
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="8">
+        <h4>Question 9: What percentage of Earth's land surface does the tundra cover?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          5%
+         </div>
+         <div class="quiz-option" data-correct="false">
+          10%
+         </div>
+         <div class="quiz-option" data-correct="true">
+          20%
+         </div>
+         <div class="quiz-option" data-correct="false">
+          40%
+         </div>
+        </div>
+       </div>
+       <div class="quiz-question" data-question="9">
+        <h4>Question 10: Which indigenous people are known for herding reindeer in Scandinavia?</h4>
+        <div class="quiz-options">
+         <div class="quiz-option" data-correct="false">
+          Inuit
+         </div>
+         <div class="quiz-option" data-correct="true">
+          Sami
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Nenets
+         </div>
+         <div class="quiz-option" data-correct="false">
+          Vikings
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="quiz-results">
+       <h3 id="results-title">Amazing! 🎉</h3>
+       <div class="score-display" id="score-display"></div>
+       <p id="final-score"></p>
+       <p class="results-message" id="results-message"></p><button class="quiz-btn" id="restart-btn">Try Again 🔄</button>
+      </div>
+      <div class="quiz-controls"><button class="quiz-btn secondary" id="prev-button" disabled>⬅️ Previous</button> <button class="quiz-btn" id="next-button" disabled>Next ➡️</button> <button class="quiz-btn" id="submit-button" style="display: none;">Submit Quiz 🎯</button>
+      </div>
+     </div>
+    </section>
+   </main>
+  </div><!-- Footer -->
+  <div class="footer-wrapper">
+   <footer>
+    <p id="footer-credit">Made by Pat</p>
+    <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">Educational Resource | Learn More | Protect Our Planet 🌍</p>
+   </footer>
+  </div>
+  <script>
+    const defaultConfig = {
+      site_title: "Tundra Explorer",
+      hero_heading: "The Tundra Biome",
+      hero_subheading: "Exploring Earth's coldest and most extreme ecosystem",
+      footer_credit: "Made by Pat"
+    };
+
+    let config = { ...defaultConfig };
+
+    // Quiz Logic
+    let currentQ = 0;
+    let answers = [];
+    const totalQuestions = 10;
+
+    const questionDivs = document.querySelectorAll('.quiz-question');
+    const prevButton = document.getElementById('prev-button');
+    const nextButton = document.getElementById('next-button');
+    const submitButton = document.getElementById('submit-button');
+    const resultsDiv = document.querySelector('.quiz-results');
+    const scoreText = document.getElementById('final-score');
+    const restartButton = document.getElementById('restart-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const currentQuestionSpan = document.getElementById('current-question');
+
+    function updateProgress() {
+      const progress = ((currentQ + 1) / totalQuestions) * 100;
+      progressBar.style.width = progress + '%';
+      currentQuestionSpan.textContent = currentQ + 1;
+    }
+
+    function showQuestion() {
+      questionDivs.forEach((q, i) => {
+        q.classList.toggle('active', i === currentQ);
+      });
+
+      updateProgress();
+      prevButton.disabled = currentQ === 0;
+      
+      if (currentQ === totalQuestions - 1) {
+        nextButton.style.display = 'none';
+        submitButton.style.display = 'inline-block';
+      } else {
+        nextButton.style.display = 'inline-block';
+        submitButton.style.display = 'none';
+      }
+
+      const hasAnswer = answers[currentQ] !== undefined;
+      nextButton.disabled = !hasAnswer;
+      
+      const allAnswered = answers.filter(a => a !== undefined).length === totalQuestions;
+      submitButton.disabled = !allAnswered;
+    }
+
+    document.querySelectorAll('.quiz-option').forEach(option => {
+      option.addEventListener('click', function() {
+        const question = this.closest('.quiz-question');
+        const qNum = parseInt(question.dataset.question);
+        
+        question.querySelectorAll('.quiz-option').forEach(opt => {
+          opt.classList.remove('selected');
+        });
+        
+        this.classList.add('selected');
+        answers[qNum] = this.dataset.correct === 'true';
+        
+        showQuestion();
+      });
+    });
+
+    prevButton.addEventListener('click', () => {
+      if (currentQ > 0) {
+        currentQ--;
+        showQuestion();
+      }
+    });
+
+    nextButton.addEventListener('click', () => {
+      if (currentQ < totalQuestions - 1) {
+        currentQ++;
+        showQuestion();
+      }
+    });
+
+    submitButton.addEventListener('click', () => {
+      let score = 0;
+      
+      questionDivs.forEach((question, idx) => {
+        const options = question.querySelectorAll('.quiz-option');
+        const selected = question.querySelector('.quiz-option.selected');
+        
+        options.forEach(opt => {
+          if (opt.dataset.correct === 'true') {
+            opt.classList.add('correct');
+          } else if (opt === selected) {
+            opt.classList.add('incorrect');
+          }
+          opt.style.pointerEvents = 'none';
+        });
+        
+        if (answers[idx]) score++;
+      });
+      
+      // Update results display
+      document.getElementById('score-display').textContent = `${score}/${totalQuestions}`;
+      
+      let title = '';
+      let message = '';
+      
+      if (score === totalQuestions) {
+        title = 'Perfect Score! 🏆❄️';
+        message = "Incredible! You're a true tundra expert!";
+      } else if (score >= 8) {
+        title = 'Excellent Work! 🌟';
+        message = "Outstanding! You really know your tundra facts!";
+      } else if (score >= 6) {
+        title = 'Great Job! 👍';
+        message = "Well done! You've learned a lot about the tundra!";
+      } else if (score >= 4) {
+        title = 'Good Effort! 📚';
+        message = "Not bad! Try reading through the content again!";
+      } else {
+        title = 'Keep Learning! 🎓';
+        message = "The tundra has many secrets - explore the website more!";
+      }
+      
+      document.getElementById('results-title').textContent = title;
+      document.getElementById('results-message').textContent = message;
+      scoreText.textContent = `You answered ${score} out of ${totalQuestions} questions correctly!`;
+      
+      resultsDiv.classList.add('show');
+      document.querySelector('.quiz-controls').style.display = 'none';
+      document.getElementById('quiz-area').style.display = 'none';
+      document.querySelector('.quiz-progress').style.display = 'none';
+    });
+
+    restartButton.addEventListener('click', () => {
+      currentQ = 0;
+      answers = [];
+      
+      questionDivs.forEach(question => {
+        question.querySelectorAll('.quiz-option').forEach(opt => {
+          opt.classList.remove('selected', 'correct', 'incorrect');
+          opt.style.pointerEvents = 'auto';
+        });
+      });
+      
+      resultsDiv.classList.remove('show');
+      document.querySelector('.quiz-controls').style.display = 'flex';
+      document.getElementById('quiz-area').style.display = 'block';
+      document.querySelector('.quiz-progress').style.display = 'flex';
+      progressBar.style.width = '10%';
+      showQuestion();
+    });
+
+    // Smooth scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Element SDK
+    async function onConfigChange(cfg) {
+      document.getElementById('site-title').textContent = `❄️ ${cfg.site_title || defaultConfig.site_title}`;
+      document.getElementById('hero-heading').textContent = cfg.hero_heading || defaultConfig.hero_heading;
+      document.getElementById('hero-subheading').textContent = cfg.hero_subheading || defaultConfig.hero_subheading;
+      document.getElementById('footer-credit').textContent = cfg.footer_credit || defaultConfig.footer_credit;
+    }
+
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ["site_title", cfg.site_title || defaultConfig.site_title],
+        ["hero_heading", cfg.hero_heading || defaultConfig.hero_heading],
+        ["hero_subheading", cfg.hero_subheading || defaultConfig.hero_subheading],
+        ["footer_credit", cfg.footer_credit || defaultConfig.footer_credit]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+      
+      config = window.elementSdk.config;
+      onConfigChange(config);
+    }
+
+    showQuestion();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a398a6ba605d02e',t:'MTc2Mzk5Mzk2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
